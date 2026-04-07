@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NONIOAEY - Skin Builder Pro</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@200;300;400;500;600&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Mitr', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif']
+                    },
+                    colors: { 
+                        brand: {
+                            pink: '#FF9EBB',
+                            blue: '#B9E9FF',
+                            darkPink: '#D9779B',
+                            light: '#FFF5F8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #FFF5F8; color: #4A332A; overflow-x: hidden; }
+        .app-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px); border: 2px solid #FFDAE5; border-radius: 35px; }
+        
+        /* สไตล์เฮดเดอร์แบบละมุน */
+        .cute-header {
+            background: linear-gradient(135deg, #fff 0%, #FFF5F8 100%);
+            border-bottom: 3px solid #FFDAE5;
+            box-shadow: 0 4px 20px rgba(255, 158, 187, 0.1);
+        }
+
+        /* สไตล์ช่องกรอกข้อมูลให้กว้างและอ่านง่าย */
+        .input-cute {
+            width: 100%;
+            background: white;
+            border: 2px solid #B9E9FF;
+            border-radius: 18px;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #D9779B;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .input-cute:focus { border-color: #FF9EBB; box-shadow: 0 0 10px rgba(255, 158, 187, 0.2); }
+
+        .stage-wrapper { width: 100%; max-height: 80vh; overflow: auto; padding: 50px; background: white; border-radius: 30px; border: 3px dashed #FFDAE5; }
+        #stage { position: relative; margin: 0 auto; }
+        #collage { display: flex; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; width: var(--cw, 800px); min-width: var(--cw, 800px); position: absolute; top: 0; left: 0; isolation: isolate; }
+        
+        .item { position: relative; width: var(--w, 150px); height: calc(var(--w) * 1.5); margin-right: var(--mx, 0px); margin-bottom: var(--my, 0px); cursor: grab; display: flex; align-items: flex-end; justify-content: center; }
+        .item img { position: relative; height: 100%; width: auto; max-width: 150%; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2)); transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(calc(var(--zoom, 1.2) * var(--ls, 1))); transform-origin: bottom center; transition: transform 0.1s ease-out; }
+
+        .btn-gradient { background: linear-gradient(135deg, #FF9EBB 0%, #FFB6C1 100%); transition: all 0.3s; }
+        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255, 158, 187, 0.4); }
+
+        /* ซ่อน Scrollbar สำหรับ Filter */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="cute-header pt-14 pb-10 px-6 text-center relative overflow-hidden">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-brand-pink rounded-full blur-[1px]"></div>
+        <div class="relative z-10">
+            <h1 class="text-5xl font-black font-outfit text-brand-darkPink tracking-tighter italic drop-shadow-sm">
+                NONIOAEY
+            </h1>
+            <p class="mt-2 text-brand-darkPink/60 font-bold flex items-center justify-center gap-2 text-sm uppercase tracking-widest">
+                <span class="w-8 h-[2px] bg-brand-blue"></span>
+                Skin Builder Pro
+                <span class="w-8 h-[2px] bg-brand-blue"></span>
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+        
+        <section class="app-card p-10 shadow-xl border-white/50">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-10">
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-brand-darkPink/70 ml-2">จำนวนสกิน/แถว</label>
+                    <input type="number" id="cols" value="13" oninput="refresh()" class="input-cute">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-brand-darkPink/70 ml-2">ความกว้างรูป</label>
+                    <input type="number" id="w" value="150" oninput="refresh()" class="input-cute">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-brand-darkPink/70 ml-2">ระยะซ้อนแกน X</label>
+                    <input type="number" id="mx" value="-30" oninput="refresh()" class="input-cute">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-brand-darkPink/70 ml-2">ระยะซ้อนแกน Y</label>
+                    <input type="number" id="my" value="-40" oninput="refresh()" class="input-cute">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-brand-darkPink/70 ml-2">ระดับการซูม</label>
+                    <input type="number" id="zoom" value="1.2" step="0.1" oninput="refresh()" class="input-cute" style="border-color: #FFDAE5;">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-emerald-500 ml-2">ย่อขนาดบอร์ด %</label>
+                    <input type="number" id="boardZoom" value="100" step="10" oninput="refresh()" class="input-cute" style="border-color: #A7F3D0; color: #059669; background: #F0FDF4;">
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4">
+                <button onclick="openLibrary()" class="flex-[2] btn-gradient text-white py-5 rounded-[25px] font-bold text-lg flex items-center justify-center gap-3 shadow-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> เลือกสกินจากคลังตัวละคร
+                </button>
+                <button onclick="document.getElementById('file').click()" class="flex-1 bg-brand-blue/40 text-brand-darkPink border-2 border-brand-blue/50 py-5 rounded-[25px] font-bold flex items-center justify-center gap-2 hover:bg-brand-blue/60 transition-all">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> อัปโหลดรูป
+                </button>
+                <button onclick="save()" class="flex-1 bg-white text-brand-darkPink border-2 border-brand-darkPink py-5 rounded-[25px] font-bold flex items-center justify-center gap-2 hover:bg-brand-pink hover:text-white transition-all shadow-sm">
+                    <i class="fa-solid fa-download"></i> บันทึกผลงาน
+                </button>
+                <input type="file" id="file" multiple accept="image/*" class="hidden">
+            </div>
+        </section>
+
+        <section class="space-y-6">
+            <div class="flex justify-between items-end px-6">
+                <div>
+                    <h2 class="text-2xl font-black text-brand-darkPink italic">ARTBOARD</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Workspace</p>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="fitToScreen()" class="bg-white border-2 border-brand-blue text-brand-darkPink px-6 py-2.5 rounded-full text-xs font-bold shadow-sm hover:bg-brand-blue/10 transition-all">ดูมุมกว้าง 👁️</button>
+                    <button onclick="toggleEditMode(this)" id="editModeBtn" class="bg-slate-700 text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:scale-105 transition-all">เปิดโหมดปรับแต่ง 🛠️</button>
+                </div>
+            </div>
+            
+            <div class="stage-wrapper shadow-2xl bg-white/50 backdrop-blur-sm">
+                <div id="stage"><div id="collage"></div></div>
+            </div>
+        </section>
+
+        <section class="bg-gradient-to-tr from-brand-pink/10 to-brand-blue/10 rounded-[40px] p-10 border-2 border-white shadow-inner text-center">
+             <h2 class="text-2xl font-black text-brand-darkPink mb-8 italic flex items-center justify-center gap-3">
+                <i class="fa-solid fa-heart animate-pulse"></i> SUPPORT ME
+            </h2>
+            <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <div class="bg-white/80 p-6 rounded-[30px] border-2 border-green-100 flex items-center justify-between group">
+                    <div class="text-left">
+                        <p class="text-[10px] font-black text-green-500 uppercase">K-Bank</p>
+                        <p class="text-2xl font-black text-slate-700 font-outfit">131-1-45867-8</p>
+                    </div>
+                    <button onclick="copyText('1311458678', 'คัดลอกเลขบัญชีแล้ว!')" class="w-12 h-12 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center group-hover:bg-green-500 group-hover:text-white transition-all">
+                        <i class="fa-solid fa-copy"></i>
+                    </button>
+                </div>
+                <div class="bg-white/80 p-6 rounded-[30px] border-2 border-orange-100 flex items-center justify-between group">
+                    <div class="text-left">
+                        <p class="text-[10px] font-black text-orange-500 uppercase">TrueMoney</p>
+                        <p class="text-2xl font-black text-slate-700 font-outfit">0826348896</p>
+                    </div>
+                    <button onclick="copyText('0826348896', 'คัดลอกเบอร์วอลเล็ตแล้ว!')" class="w-12 h-12 bg-orange-50 text-orange-400 rounded-2xl flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-all">
+                        <i class="fa-solid fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="libraryModal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-brand-darkPink/30 backdrop-blur-md" onclick="closeLibrary()"></div>
+        <div class="bg-white w-full max-w-5xl h-[90vh] rounded-[50px] shadow-2xl relative flex flex-col overflow-hidden border-4 border-white">
+            <div class="p-10 flex justify-between items-center bg-brand-light/30">
+                <div>
+                    <h3 class="text-3xl font-black text-brand-darkPink italic">SKIN LIBRARY</h3>
+                    <p class="text-xs font-bold text-brand-pink uppercase tracking-[0.2em]">Select your character</p>
+                </div>
+                <button onclick="closeLibrary()" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-pink shadow-md hover:rotate-90 transition-all">✕</button>
+            </div>
+            
+            <div class="px-10 py-6 space-y-6">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-6 top-1/2 -translate-y-1/2 text-brand-pink"></i>
+                    <input type="text" id="libSearch" oninput="filterSearch()" placeholder="ค้นหาชื่อตัวละคร หรือ ชื่อสกินที่ต้องการ..." 
+                           class="w-full pl-14 pr-6 py-5 rounded-[25px] bg-brand-light border-2 border-transparent focus:border-brand-pink focus:bg-white outline-none transition-all font-bold text-brand-darkPink shadow-inner">
+                </div>
+                <div id="charFilter" class="flex gap-2 overflow-x-auto pb-4 no-scrollbar"></div>
+            </div>
+
+            <div id="libGrid" class="flex-1 overflow-y-auto px-10 pb-10 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-5 content-start"></div>
+            
+            <div class="p-8 bg-white border-t-2 border-brand-light flex justify-center">
+                <button onclick="confirmSelection()" id="confirmBtn" class="w-full max-w-md btn-gradient text-white py-5 rounded-[25px] font-bold text-xl opacity-50 pointer-events-none shadow-xl">
+                    ยืนยันการเลือก (<span id="selectCount">0</span>)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="controlPad" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-xl px-10 py-8 rounded-[45px] hidden flex-col items-center gap-6 z-[99999] border-2 border-brand-pink shadow-[0_20px_50px_rgba(255,158,187,0.3)] scale-0 transition-transform duration-300">
+        <div class="text-xs font-black text-brand-darkPink uppercase tracking-widest border-b-2 border-brand-pink/20 pb-2">Edit Controller</div>
+        <div class="flex flex-col md:flex-row items-center gap-10">
+            <div class="grid grid-cols-3 gap-3">
+                <div></div>
+                <button onclick="adjustActive(0, -5)" class="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center text-brand-darkPink hover:bg-brand-pink hover:text-white transition-all shadow-sm"><i data-lucide="chevron-up"></i></button>
+                <div></div>
+                <button onclick="adjustActive(-5, 0)" class="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center text-brand-darkPink hover:bg-brand-pink hover:text-white transition-all shadow-sm"><i data-lucide="chevron-left"></i></button>
+                <div class="w-14 h-14 bg-white border-2 border-brand-blue rounded-2xl flex items-center justify-center text-brand-blue"><i data-lucide="crosshair"></i></div>
+                <button onclick="adjustActive(5, 0)" class="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center text-brand-darkPink hover:bg-brand-pink hover:text-white transition-all shadow-sm"><i data-lucide="chevron-right"></i></button>
+                <div></div>
+                <button onclick="adjustActive(0, 5)" class="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center text-brand-darkPink hover:bg-brand-pink hover:text-white transition-all shadow-sm"><i data-lucide="chevron-down"></i></button>
+                <div></div>
+            </div>
+            <div class="flex flex-col gap-4">
+                <div class="flex gap-3">
+                    <button onclick="scaleActive(0.05)" class="px-6 py-4 bg-emerald-500 text-white rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-emerald-200"><i data-lucide="maximize"></i> ขยาย</button>
+                    <button onclick="scaleActive(-0.05)" class="px-6 py-4 bg-slate-600 text-white rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-slate-200"><i data-lucide="minimize"></i> ย่อ</button>
+                </div>
+                <button onclick="deleteActive()" class="w-full py-4 bg-red-500 text-white rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg shadow-red-200">
+                    <i data-lucide="trash-2"></i> ลบรูปนี้
+                </button>
+            </div>
+        </div>
+        <button onclick="closeControlPad()" class="absolute -top-4 -right-4 w-12 h-12 bg-white border-2 border-brand-pink rounded-full flex items-center justify-center text-brand-pink shadow-xl font-bold">✕</button>
+    </div>
+
+    <div id="load" class="fixed inset-0 bg-white/90 backdrop-blur-md z-[200000] hidden flex-col items-center justify-center">
+        <div class="w-24 h-24 border-8 border-brand-blue border-t-brand-pink rounded-full animate-spin"></div>
+        <h3 class="mt-8 text-brand-darkPink font-black text-2xl italic" id="progressText">LOADING...</h3>
+        <div class="w-80 h-4 bg-brand-light rounded-full mt-6 overflow-hidden border-2 border-white shadow-sm">
+            <div id="progressBar" class="h-full bg-brand-pink transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        const collage = document.getElementById('collage');
+        const load = document.getElementById('load');
+        const controlPad = document.getElementById('controlPad');
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR7BKWYQRWWJSCvoT8gnPcTzU0HGylpQp-tgx7ioueEydu-C8FdLM7nwpKwa_fjAVlpWAGVSHGZuL2X/pub?output=csv';
+        let allSkins = [];
+        let selectedSkins = []; 
+        let activeItem = null; 
+        let currentFilter = 'all';
+
+        function refresh() {
+            let cols = Math.max(1, parseInt(document.getElementById('cols').value) || 13);
+            let w = parseFloat(document.getElementById('w').value) || 150;
+            let mx = parseFloat(document.getElementById('mx').value) || -30;
+            let my = parseFloat(document.getElementById('my').value) || -40;
+            let zoom = parseFloat(document.getElementById('zoom').value) || 1.2;
+            let boardScale = parseFloat(document.getElementById('boardZoom').value) / 100 || 1; 
+            
+            let exactWidth = w + ((cols - 1) * (w + mx)) + 15; 
+            collage.style.setProperty('--cw', exactWidth + 'px');
+            collage.style.setProperty('--w', w + 'px');
+            collage.style.setProperty('--mx', mx + 'px');
+            collage.style.setProperty('--my', my + 'px');
+            collage.style.setProperty('--zoom', zoom);
+            
+            let totalItems = document.querySelectorAll('.item:not(.sortable-ghost)').length;
+            if(totalItems > 0) {
+                let rows = Math.ceil(totalItems / cols);
+                let itemHeight = w * 1.5;
+                let exactHeight = itemHeight + ((rows - 1) * (itemHeight + my));
+                collage.style.transform = `scale(${boardScale})`;
+                collage.style.transformOrigin = 'top left';
+                let stage = document.getElementById('stage');
+                stage.style.width = (exactWidth * boardScale) + 'px';
+                stage.style.height = (exactHeight * boardScale) + 'px';
+            }
+            updateZ(); 
+        }
+
+        function updateZ() {
+            const items = document.querySelectorAll('.item:not(.sortable-ghost)');
+            let cols = Math.max(1, parseInt(document.getElementById('cols').value) || 13);
+            items.forEach((item, i) => {
+                let row = Math.floor(i / cols);
+                let col = i % cols;             
+                item.style.zIndex = (row * 1000) + (cols - col);
+            });
+        }
+
+        /* --- ฟังก์ชันค้นหา (แก้ไขใหม่) --- */
+        function filterSearch() {
+            const searchTerm = document.getElementById('libSearch').value.toLowerCase();
+            const filtered = allSkins.filter(s => {
+                const matchName = s.name.toLowerCase().includes(searchTerm);
+                const matchChar = s.char.toLowerCase().includes(searchTerm);
+                const matchCategory = (currentFilter === 'all' || s.char === currentFilter);
+                return (matchName || matchChar) && matchCategory;
+            });
+            renderLibrary(filtered);
+        }
+
+        function filterChar(name, btn) {
+            currentFilter = name;
+            document.querySelectorAll('.char-btn').forEach(b => {
+                b.classList.remove('bg-brand-pink', 'text-white');
+                b.classList.add('bg-white', 'text-brand-darkPink');
+            });
+            btn.classList.add('bg-brand-pink', 'text-white');
+            btn.classList.remove('bg-white', 'text-brand-darkPink');
+            filterSearch(); // ค้นหาซ้ำโดยใช้ Filter ล่าสุด
+        }
+
+        async function openLibrary() {
+            document.getElementById('libraryModal').classList.remove('hidden');
+            if (allSkins.length === 0) {
+                load.style.display = 'flex';
+                try {
+                    const res = await fetch(csvUrl); 
+                    const text = await res.text(); 
+                    const rows = text.split('\n').slice(1);
+                    allSkins = rows.map(r => {
+                        const c = r.split(','); 
+                        const fileId = c[2]?.match(/[-\w]{25,}/)?.[0];
+                        return { 
+                            char: c[0]?.trim() || '', 
+                            name: c[1]?.trim() || '', 
+                            originalUrl: `https://drive.google.com/uc?export=view&id=${fileId}`, 
+                            thumbUrl: `https://drive.google.com/thumbnail?id=${fileId}&sz=w500` 
+                        };
+                    }).filter(s => s.originalUrl && s.name);
+                    renderFilters(); 
+                    renderLibrary(allSkins);
+                } catch (e) { alert("โหลดข้อมูลไม่สำเร็จ"); }
+                load.style.display = 'none';
+            }
+        }
+
+        function renderFilters() {
+            const container = document.getElementById('charFilter'); 
+            const chars = [...new Set(allSkins.map(s => s.char))];
+            container.innerHTML = `<button onclick="filterChar('all', this)" class="char-btn px-6 py-2 rounded-full bg-brand-pink text-white text-xs font-black shrink-0 shadow-sm transition-all">ทั้งหมด</button>` + 
+                chars.map(c => `<button onclick="filterChar('${c}', this)" class="char-btn px-6 py-2 rounded-full bg-white border-2 border-brand-pink/20 text-brand-darkPink text-xs font-bold shrink-0 shadow-sm transition-all">${c}</button>`).join('');
+        }
+
+        function renderLibrary(skins) {
+            const grid = document.getElementById('libGrid');
+            const boardUrls = Array.from(document.querySelectorAll('.item')).map(el => el.getAttribute('data-url'));
+            grid.innerHTML = skins.map(s => {
+                const isOnBoard = boardUrls.includes(s.originalUrl);
+                const isSelected = selectedSkins.some(sel => sel.url === s.originalUrl);
+                return `<div onclick="${isOnBoard ? '' : `toggleSkinSelect('${s.originalUrl}', '${s.thumbUrl}', this)`}" 
+                    class="relative bg-white p-3 rounded-[25px] border-2 transition-all ${isSelected ? 'border-brand-pink ring-4 ring-brand-pink/20' : 'border-brand-light'} ${isOnBoard ? 'opacity-40' : 'cursor-pointer hover:border-brand-pink hover:scale-105'}">
+                    <img src="${s.thumbUrl}" class="w-full aspect-[3/4] object-contain object-bottom bg-brand-light rounded-[18px]">
+                    <p class="text-[10px] text-center mt-2 truncate font-black text-brand-darkPink">${s.name}</p>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleSkinSelect(url, thumb, element) {
+            const idx = selectedSkins.findIndex(s => s.url === url);
+            if (idx > -1) { 
+                selectedSkins.splice(idx, 1); 
+                element.classList.remove('border-brand-pink', 'ring-4', 'ring-brand-pink/20'); 
+            } else { 
+                selectedSkins.push({ url, thumb }); 
+                element.classList.add('border-brand-pink', 'ring-4', 'ring-brand-pink/20'); 
+            }
+            document.getElementById('selectCount').innerText = selectedSkins.length;
+            const btn = document.getElementById('confirmBtn');
+            btn.classList.toggle('opacity-50', selectedSkins.length === 0);
+            btn.classList.toggle('pointer-events-none', selectedSkins.length === 0);
+        }
+
+        /* --- ฟังก์ชันอื่นๆ คงเดิม --- */
+        async function autoCropImage(originalUrl, fallbackThumb) {
+            return new Promise((resolve) => {
+                const img = new Image(); img.crossOrigin = "Anonymous"; 
+                img.src = 'https://wsrv.nl/?url=' + encodeURIComponent(originalUrl) + '&output=png';
+                img.onload = () => {
+                    try {
+                        const cvs = document.createElement('canvas'); const ctx = cvs.getContext('2d');
+                        cvs.width = img.width; cvs.height = img.height; ctx.drawImage(img, 0, 0);
+                        const data = ctx.getImageData(0,0,cvs.width,cvs.height).data;
+                        let t=cvs.height, b=0, l=cvs.width, r=0, found=false;
+                        for(let y=0; y<cvs.height; y++) for(let x=0; x<cvs.width; x++) 
+                            if(data[(y*cvs.width+x)*4+3] > 10) { t=Math.min(t,y); b=Math.max(b,y); l=Math.min(l,x); r=Math.max(r,x); found=true; }
+                        if(found) {
+                            const cCvs = document.createElement('canvas'); cCvs.width = r-l+1; cCvs.height = b-t+1;
+                            cCvs.getContext('2d').drawImage(img, l, t, cCvs.width, cCvs.height, 0, 0, cCvs.width, cCvs.height);
+                            resolve(cCvs.toDataURL());
+                        } else resolve(fallbackThumb);
+                    } catch(e) { resolve(fallbackThumb); } 
+                };
+                img.onerror = () => resolve(fallbackThumb);
+            });
+        }
+
+        async function confirmSelection() {
+            closeLibrary(); load.style.display = 'flex';
+            const total = selectedSkins.length;
+            for (let i = 0; i < total; i++) {
+                const cropped = await autoCropImage(selectedSkins[i].url, selectedSkins[i].thumb);
+                const div = document.createElement('div'); div.className = 'item'; div.style.setProperty('--ls', 1);
+                div.setAttribute('data-url', selectedSkins[i].url); 
+                div.innerHTML = `<img src="${cropped}">`;
+                div.onclick = function() { itemClicked(this); }; 
+                collage.appendChild(div);
+                let p = Math.round(((i + 1) / total) * 100);
+                document.getElementById('progressBar').style.width = p + '%';
+                document.getElementById('progressText').innerText = `SAVING... ${p}%`;
+            }
+            refresh(); load.style.display = 'none'; selectedSkins = [];
+            document.getElementById('selectCount').innerText = "0";
+        }
+
+        function toggleEditMode(btn) {
+            collage.classList.toggle('edit-mode-active');
+            btn.classList.toggle('bg-pink-500'); btn.classList.toggle('bg-slate-700');
+            if(!collage.classList.contains('edit-mode-active')) closeControlPad();
+        }
+
+        function itemClicked(item) {
+            if(!collage.classList.contains('edit-mode-active')) return;
+            if(activeItem) activeItem.classList.remove('active-editing');
+            activeItem = item; activeItem.classList.add('active-editing');
+            controlPad.style.display = 'flex';
+            setTimeout(() => { controlPad.style.transform = 'translateX(-50%) scale(1)'; }, 10);
+        }
+
+        function closeControlPad() {
+            if(activeItem) activeItem.classList.remove('active-editing');
+            activeItem = null; controlPad.style.transform = 'translateX(-50%) scale(0)';
+            setTimeout(() => controlPad.style.display = 'none', 300);
+        }
+
+        function adjustActive(dx, dy) {
+            if(!activeItem) return;
+            let currentTx = parseFloat(activeItem.style.getPropertyValue('--tx')) || 0;
+            let currentTy = parseFloat(activeItem.style.getPropertyValue('--ty')) || 0;
+            activeItem.style.setProperty('--tx', (currentTx + dx) + 'px');
+            activeItem.style.setProperty('--ty', (currentTy + dy) + 'px');
+        }
+
+        function scaleActive(ds) {
+            if(!activeItem) return;
+            let currentScale = parseFloat(activeItem.style.getPropertyValue('--ls')) || 1;
+            activeItem.style.setProperty('--ls', Math.max(0.5, Math.min(3, currentScale + ds)));
+        }
+
+        function deleteActive() { if(!activeItem) return; activeItem.remove(); closeControlPad(); refresh(); }
+
+        function copyText(text, msg) {
+            navigator.clipboard.writeText(text).then(() => alert(msg));
+        }
+
+        function closeLibrary() { document.getElementById('libraryModal').classList.add('hidden'); }
+
+        function fitToScreen() {
+            const wrapperWidth = document.querySelector('.stage-wrapper').clientWidth - 100; 
+            let w = parseFloat(document.getElementById('w').value) || 150;
+            let mx = parseFloat(document.getElementById('mx').value) || -30;
+            let cols = Math.max(1, parseInt(document.getElementById('cols').value) || 13);
+            let exactWidth = w + ((cols - 1) * (w + mx)); 
+            let neededScale = wrapperWidth / exactWidth;
+            if (neededScale > 1) neededScale = 1; 
+            document.getElementById('boardZoom').value = Math.round(neededScale * 100);
+            refresh();
+        }
+
+        async function save() {
+            if(!collage.children.length) return;
+            closeControlPad(); collage.classList.remove('edit-mode-active');
+            load.style.display = 'flex';
+            const bz = document.getElementById('boardZoom').value;
+            document.getElementById('boardZoom').value = 100; refresh();
+            const wrap = document.querySelector('.stage-wrapper');
+            wrap.style.width = 'max-content'; wrap.style.overflow = 'visible';
+            collage.style.padding = '80px'; collage.style.boxSizing = 'content-box';
+            await new Promise(r => setTimeout(r, 800));
+            const cvs = await html2canvas(collage, { scale: 2, backgroundColor: null, useCORS: true });
+            const a = document.createElement('a'); a.download = `NONIOAEY-Collection.png`; a.href = cvs.toDataURL(); a.click();
+            collage.style.padding = '0'; document.getElementById('boardZoom').value = bz;
+            wrap.style.width = ''; wrap.style.overflow = '';
+            refresh(); load.style.display = 'none';
+        }
+
+        new Sortable(collage, { animation: 250, delay: 100, onEnd: refresh });
+        refresh();
+    </script>
+</body>
+</html>
